@@ -1,112 +1,26 @@
+# Forensic evidence
+/LiveTriage/Output/
+/LiveTriage/Results/
+/LiveTriage/Evidence/
 
-# IT 360 - Windows Live Triage Tool
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
 
-## Project Overview
+# Credentials
+.env
+.env.*
+*.key
+*.pem
+secrets.json
+credentials.json
 
-This project develops a PowerShell-based live triage tool for Windows systems. The tool collects security-related artifacts, exports them into structured CSV files, and will use AI to assist with identifying potentially suspicious activity.
+# Windows files
+Thumbs.db
+Desktop.ini
 
-The goal is to provide investigators with a simple way to gather and review system information during an initial security investigation.
-
-**Course:** IT 360  
-**Project Deadline:** December 4, 2026  
-**Platform:** Windows 10/11  
-**Language:** PowerShell
-
-## Project Objectives
-
-The completed tool will:
-
-1. Collect running processes.
-2. Collect active network connections.
-3. Collect scheduled tasks.
-4. Identify recently modified files.
-5. Collect Windows Prefetch information.
-6. Collect Registry Run keys.
-7. Export artifacts into structured CSV files.
-8. Generate an AI-assisted security analysis summary.
-
-## Current Progress
-
-| Component | Status |
-|---|---|
-| Windows 11 testing VM | Complete |
-| GitHub repository setup | In progress |
-| Running process collector | Working |
-| Network connection collector | Working |
-| Scheduled task collector | Not started |
-| Recently modified files | Not started |
-| Windows Prefetch | Not started |
-| Registry Run keys | Not started |
-| AI analysis | Not started |
-| Integration testing | Not started |
-
-### Initial Testing
-
-The process collection script successfully collected 163 processes during its initial test.
-
-The network collection script successfully collected 118 TCP entries during its initial test.
-
-Both scripts exported CSV files without reporting errors. Further validation is planned.
-
-## Repository Structure
-
-LiveTriage/
-- Scripts/
-  - Collect-Processes.ps1
-  - Collect-Network.ps1
-- Documentation/
-  - PROJECT_STATUS.md
-  - SETUP_AND_USAGE.md
-  - TEST_PLAN.md
-- Tests/
-- Output/ (excluded from Git)
-- README.md
-
-Additional scripts and documentation will be added as development continues.
-
-## Requirements
-
-- Windows 10 or Windows 11
-- Windows PowerShell 5.1 or later
-- Administrator privileges recommended
-- Sufficient storage for collected evidence
-
-## Running the Tool
-
-Open PowerShell and navigate to the Scripts folder.
-
-Run the process collector:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Processes.ps1
-```
-
-Run the network collector:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Network.ps1
-```
-
-Results are stored in the `LiveTriage/Output` directory.
-
-## Planned AI Integration
-
-Once artifact collection is complete, the project will incorporate AI-assisted analysis of the exported CSV data.
-
-The AI component will help identify unusual activity and recommend additional investigative steps.
-
-AI findings will be treated as investigative guidance rather than definitive evidence of compromise.
-
-## Security Considerations
-
-- Only run the tool on authorized systems.
-- Keep collected forensic evidence outside GitHub.
-- Do not upload credentials, API keys, or sensitive system information.
-- Validate AI-generated findings before reporting conclusions.
-- Test changes in a controlled Windows environment.
-
-## Project Status
-
-Active development.
-
-The current focus is completing the remaining PowerShell artifact collectors and testing their output.
+# Python
+__pycache__/
+*.pyc
+.venv/
