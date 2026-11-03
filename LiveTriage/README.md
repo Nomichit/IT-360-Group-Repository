@@ -2,110 +2,146 @@
 
 ## Overview
 
-This project is a PowerShell-based live triage tool for Windows systems. It collects system artifacts, exports them to CSV files, and will use AI-assisted analysis to flag activity that may need further investigation.
+This project develops a PowerShell-based live triage tool for Windows systems. Each collection module gathers a category of security artifacts and exports results to CSV files for further review. A planned AI-assisted analysis component will summarize potentially suspicious findings and suggest investigative next steps.
 
-The goal is to support the initial investigation of a Windows computer, not to automatically determine whether it is compromised.
+The tool is intended to support initial investigations, not to make definitive determinations of compromise or perform remediation automatically.
 
 **Course:** IT 360  
-**Project deadline:** December 4, 2026  
+**Deadline:** December 4, 2026  
 **Platform:** Windows 10/11  
 **Language:** PowerShell  
-**Status:** In development
+**Status:** In development  
+**Last progress update:** November 3, 2026
 
-## Project Goals
-
-The completed project is intended to:
+## Project Objectives
 
 1. Collect running processes.
-2. Collect TCP network connections and listening endpoints.
+2. Collect TCP network connections.
 3. Collect scheduled tasks.
 4. Identify recently modified files.
 5. Collect Windows Prefetch information.
 6. Collect Registry Run keys.
-7. Export the collected artifacts to structured CSV files.
-8. Generate an AI-assisted summary of potentially suspicious findings and next steps.
+7. Export collected artifacts to structured CSV files.
+8. Generate an AI-assisted security summary and recommendations.
 
 ## Current Progress
 
-| Component | Status | Initial test |
+| Component | Status | Initial test results |
 | --- | --- | --- |
-| Windows 11 VirtualBox test VM | Set up | Clean snapshot saved |
-| Running process collector | Working | 163 processes collected |
-| TCP network collector | Working | 118 entries collected |
-| Scheduled task collector | Working | 250 tasks collected |
-| Recently modified files | Not started | — |
-| Windows Prefetch | Not started | — |
-| Registry Run keys | Not started | — |
+| Windows 11 VirtualBox test VM | Set up | Clean snapshot created |
+| Process collector | Initial test passed | 163 processes |
+| Network collector | Initial test passed | 118 TCP entries |
+| Scheduled-task collector | Initial test passed | 250 tasks |
+| Recently modified files collector | Initial test passed | 37 files, 0 scan errors |
+| Windows Prefetch collector | Not started | — |
+| Registry Run key collector | Not started | — |
 | AI analysis | Not started | — |
-| Integrated testing | Not started | — |
+| End-to-end and security testing | Pending | — |
 
-These counts come from initial tests in the Windows 11 VM. The scripts completed without reporting errors, but their output still needs detailed validation.
+The four existing modules completed initial runs without reporting collection failures. Their CSV contents still need detailed validation before the tool is considered fully tested.
 
-## Project Structure
+## Repository Structure
 
-```text
-IT-360-Group-Repository/
-├── .gitignore
-├── README.md
-└── LiveTriage/
+    IT-360-Group-Repository/
+    ├── .gitignore
     ├── README.md
-    ├── Scripts/
-    │   ├── Collect-Processes.ps1
-    │   ├── Collect-Network.ps1
-    │   └── Collect-ScheduledTasks.ps1
-    ├── Documentation/
-    │   ├── PROJECT_STATUS.md
-    │   ├── SETUP_AND_USAGE.md
-    │   └── TEST_PLAN.md
-    ├── Tests/
-    └── Output/                   # Local evidence; excluded from Git
-```
+    └── LiveTriage/
+        ├── README.md
+        ├── Scripts/
+        │   ├── Collect-Processes.ps1
+        │   ├── Collect-Network.ps1
+        │   ├── Collect-ScheduledTasks.ps1
+        │   └── Collect-RecentFiles.ps1
+        ├── Documentation/
+        │   ├── PROJECT_STATUS.md
+        │   ├── SETUP_AND_USAGE.md
+        │   └── TEST_PLAN.md
+        ├── Tests/
+        └── Output/                   (locally generated, excluded from Git)
 
 ## Requirements
 
-- Windows 10 or 11
+- Windows 10 or Windows 11
 - Windows PowerShell 5.1 or later
-- Administrator privileges recommended for more complete artifact access
-- Permission to examine the system being tested
+- Administrator privileges recommended for access to some artifacts
+- Authorization to examine the target system
+- Sufficient local storage for exported CSV files
 
-## How to Run
+Development and initial testing take place in a Windows 11 virtual machine running in Oracle VirtualBox.
 
-Open Windows PowerShell as Administrator and navigate to the `LiveTriage\Scripts` folder in your local repository.
+## Running the Current Collectors
 
-Run each collector separately:
+Open Windows PowerShell as Administrator and navigate to the repository's `LiveTriage/Scripts` directory. Run the modules separately:
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Processes.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Network.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-ScheduledTasks.ps1
-```
+### Processes
 
-The scripts currently create these files in `LiveTriage\Output`:
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Processes.ps1
+
+### TCP Network Connections
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Network.ps1
+
+### Scheduled Tasks
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-ScheduledTasks.ps1
+
+### Recently Modified Files
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-RecentFiles.ps1
+
+The recent-files collector currently scans the current user's Desktop, Documents, Downloads, and temporary folder for files modified within the last seven days. It does not perform a full-disk scan.
+
+## Output Files
+
+The scripts produce the following files in `LiveTriage/Output/`:
 
 - `processes.csv`
 - `network_connections.csv`
 - `scheduled_tasks.csv`
+- `recent_files.csv`
 
-Each script can overwrite its corresponding CSV on a subsequent run. Preserve any results you need before running it again.
+These files contain collected system information and must not be committed to GitHub. Re-running a collector can overwrite its corresponding CSV, so preserve any results needed for testing before running it again.
 
 ## Planned AI Analysis
 
-After the remaining collectors are complete, we plan to use AI to review selected CSV output and produce a summary of unusual findings and recommended investigative steps. AI output will be treated as guidance and checked against the collected evidence, not as proof of malicious activity.
+After the remaining collectors are complete, the project will develop a process for submitting appropriate, minimized structured results for AI-assisted review. The intended summary will flag unusual processes, connections, scheduled tasks, modified files, and possible persistence artifacts, along with recommended next steps.
 
-## Security and Privacy
+AI output will be treated as investigative guidance rather than confirmed malicious activity. Sensitive information should be excluded or redacted before using an external analysis service.
 
-- Run the tool only on systems you are authorized to examine.
-- Do not commit collected CSV files, logs, credentials, or API keys to GitHub.
-- Review and minimize data before sending it to an external AI service.
-- Do not use the tool to remove or alter suspicious files automatically.
-- Use the Windows 11 VM for development and testing.
+## Security and Testing
+
+- Use the tool only on authorized systems.
+- Do not upload generated forensic data, credentials, or API keys to GitHub.
+- Keep output files in an excluded local folder.
+- Verify that each CSV contains expected columns and records.
+- Test error handling and permission restrictions.
+- Review suspicious findings manually before drawing conclusions.
+- Do not automatically delete or modify system files.
+
+## Original Project Milestones
+
+| Milestone | Target date |
+| --- | --- |
+| Project planning | September 6, 2026 |
+| Artifact research | September 13, 2026 |
+| Basic PowerShell collector | September 27, 2026 |
+| Expanded artifact collection | October 11, 2026 |
+| Structured CSV output | October 18, 2026 |
+| AI integration | November 1, 2026 |
+| Integration testing | November 15, 2026 |
+| Security and error testing | November 22, 2026 |
+| Documentation | November 29, 2026 |
+| Final demonstration | December 4, 2026 |
+
+These are the original plan dates. Development is behind the original schedule, and the remaining work will be prioritized ahead of the final deadline.
 
 ## Next Steps
 
-1. Build the recently modified files collector.
-2. Add Prefetch and Registry Run key collection.
-3. Test and integrate all collection modules.
-4. Build and verify AI-assisted analysis.
-5. Complete documentation, error testing, and the final demonstration.
+1. Build Module 5: Windows Prefetch collection.
+2. Build Module 6: Registry Run key collection.
+3. Review output schemas and integrate the collectors into one triage workflow.
+4. Implement AI-assisted summary generation.
+5. Validate output, security, and error handling; document test results.
+6. Prepare the final project demonstration and presentation.
 
-**Final presentation deadline:** December 4, 2026.
+**Current status:** Four of six artifact collectors have passed initial execution tests.

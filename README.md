@@ -1,37 +1,36 @@
 # IT 360 Group Repository
 
-This repository contains our IT 360 group project: a Windows Live Triage Tool built with PowerShell.
+This repository contains our IT 360 group project: a Windows Live Triage Tool developed with PowerShell.
 
 ## Project Overview
 
-The tool collects security-related artifacts from an authorized Windows system and exports them to CSV files. A planned AI analysis component will review the results and produce a summary of potentially suspicious activity and recommended investigation steps.
+The tool collects security artifacts from an authorized Windows system and exports the results to structured CSV files. A planned AI component will assist with reviewing the collected artifacts and identifying activity that may warrant further investigation.
 
-For the full project description, setup instructions, and progress updates, see the [Live Triage project README](LiveTriage/README.md).
+See the [Live Triage project README](LiveTriage/README.md) for setup instructions, module details, and progress.
 
 ## Current Progress
 
-| Component | Status |
-| --- | --- |
-| Windows 11 virtual machine | Set up |
-| Running process collector | Initial test passed |
-| Network connection collector | Initial test passed |
-| Scheduled task collector | Initial test passed |
-| Recently modified files collector | Not started |
-| Windows Prefetch collector | Not started |
-| Registry Run key collector | Not started |
-| AI-assisted analysis | Not started |
-| Integration and security testing | Pending |
+As of November 3, 2026, **four of six artifact collection modules have passed initial execution tests** in a Windows 11 VirtualBox VM.
 
-Initial tests collected 163 running processes, 118 TCP entries, and 250 scheduled tasks. These results still need detailed validation.
+| Module | Initial test | Results |
+| --- | --- | --- |
+| Running processes | Passed | 163 processes |
+| TCP network connections | Passed | 118 entries |
+| Scheduled tasks | Passed | 250 tasks |
+| Recently modified files | Passed | 37 files; 0 scan errors |
+| Windows Prefetch | Not started | — |
+| Registry Run keys | Not started | — |
+
+The AI component, integration testing, and final documentation are still pending. These initial tests confirm that the scripts ran and exported data; they do not yet establish complete data accuracy.
 
 ## Repository Organization
 
-- [LiveTriage](LiveTriage/) - Main project directory
-- [Scripts](LiveTriage/Scripts/) - PowerShell artifact collectors
-- [Documentation](LiveTriage/Documentation/) - Setup instructions, project status, and testing plan
-- [Tests](LiveTriage/Tests/) - Testing resources
+- [LiveTriage](LiveTriage/) — Project files and detailed README
+- [Scripts](LiveTriage/Scripts/) — PowerShell artifact collectors
+- [Documentation](LiveTriage/Documentation/) — Status, setup instructions, and test plan
+- [Tests](LiveTriage/Tests/) — Testing resources
 
-Generated CSV evidence is saved locally in `LiveTriage/Output/` and is excluded from GitHub.
+Generated CSV evidence is stored locally in `LiveTriage/Output/`, which must remain excluded from Git commits.
 
 ## Project Information
 
@@ -43,4 +42,4 @@ Generated CSV evidence is saved locally in `LiveTriage/Output/` and is excluded 
 
 ## Security Note
 
-Only run the scripts on systems you are authorized to examine. Do not commit collected forensic data, credentials, or API keys to this repository. AI-generated findings require analyst review.
+Only run these tools on systems you are authorized to examine. Do not commit forensic artifacts, credentials, or API keys. Any AI-generated findings will require analyst review.
