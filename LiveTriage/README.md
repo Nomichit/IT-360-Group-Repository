@@ -1,3 +1,4 @@
+
 # IT 360 - Windows Live Triage Tool
 
 ## Overview
@@ -11,7 +12,7 @@ The tool is intended to support initial investigations, not to make definitive d
 **Platform:** Windows 10/11  
 **Language:** PowerShell  
 **Status:** In development  
-**Last progress update:** November 3, 2026
+**Last progress update:** November 5, 2026
 
 ## Project Objectives
 
@@ -27,18 +28,22 @@ The tool is intended to support initial investigations, not to make definitive d
 ## Current Progress
 
 | Component | Status | Initial test results |
-| --- | --- | --- |
+|---|---|---|
 | Windows 11 VirtualBox test VM | Set up | Clean snapshot created |
 | Process collector | Initial test passed | 163 processes |
 | Network collector | Initial test passed | 118 TCP entries |
 | Scheduled-task collector | Initial test passed | 250 tasks |
 | Recently modified files collector | Initial test passed | 37 files, 0 scan errors |
-| Windows Prefetch collector | Not started | — |
+| Windows Prefetch collector | Initial test passed | 403 Prefetch files |
 | Registry Run key collector | Not started | — |
 | AI analysis | Not started | — |
 | End-to-end and security testing | Pending | — |
 
-The four existing modules completed initial runs without reporting collection failures. Their CSV contents still need detailed validation before the tool is considered fully tested.
+Five of the six artifact collection modules have completed initial execution tests.
+
+The Prefetch collector successfully exported 403 records to CSV. It collects filenames, file sizes, creation timestamps, modification timestamps, and full file paths. It does not parse internal Prefetch execution history.
+
+Detailed validation of collected CSV contents and additional error-handling tests are still required before the tool can be considered fully tested.
 
 ## Repository Structure
 
@@ -51,13 +56,14 @@ The four existing modules completed initial runs without reporting collection fa
         │   ├── Collect-Processes.ps1
         │   ├── Collect-Network.ps1
         │   ├── Collect-ScheduledTasks.ps1
-        │   └── Collect-RecentFiles.ps1
+        │   ├── Collect-RecentFiles.ps1
+        │   └── Get-Prefetch.ps1
         ├── Documentation/
         │   ├── PROJECT_STATUS.md
         │   ├── SETUP_AND_USAGE.md
         │   └── TEST_PLAN.md
         ├── Tests/
-        └── Output/                   (locally generated, excluded from Git)
+        └── Output/              (locally generated, excluded from Git)
 
 ## Requirements
 
@@ -71,7 +77,9 @@ Development and initial testing take place in a Windows 11 virtual machine runni
 
 ## Running the Current Collectors
 
-Open Windows PowerShell as Administrator and navigate to the repository's `LiveTriage/Scripts` directory. Run the modules separately:
+Open Windows PowerShell as Administrator and navigate to the repository's `LiveTriage/Scripts` directory.
+
+Run the modules separately:
 
 ### Processes
 
@@ -91,6 +99,22 @@ Open Windows PowerShell as Administrator and navigate to the repository's `LiveT
 
 The recent-files collector currently scans the current user's Desktop, Documents, Downloads, and temporary folder for files modified within the last seven days. It does not perform a full-disk scan.
 
+### Windows Prefetch
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Get-Prefetch.ps1
+
+The Prefetch collector retrieves metadata from `.pf` files located in `C:\Windows\Prefetch`.
+
+It exports:
+
+- Filename
+- File size in bytes
+- Creation timestamp
+- Last modification timestamp
+- Full file path
+
+The collector does not currently extract internal Prefetch execution counts or execution timestamps.
+
 ## Output Files
 
 The scripts produce the following files in `LiveTriage/Output/`:
@@ -99,12 +123,17 @@ The scripts produce the following files in `LiveTriage/Output/`:
 - `network_connections.csv`
 - `scheduled_tasks.csv`
 - `recent_files.csv`
+- `prefetch.csv`
 
-These files contain collected system information and must not be committed to GitHub. Re-running a collector can overwrite its corresponding CSV, so preserve any results needed for testing before running it again.
+These files contain collected system information and must not be committed to GitHub.
+
+Re-running a collector can overwrite its corresponding CSV, so preserve any results needed for testing before running it again.
 
 ## Planned AI Analysis
 
-After the remaining collectors are complete, the project will develop a process for submitting appropriate, minimized structured results for AI-assisted review. The intended summary will flag unusual processes, connections, scheduled tasks, modified files, and possible persistence artifacts, along with recommended next steps.
+After the remaining collectors are complete, the project will develop a process for submitting appropriate, minimized structured results for AI-assisted review.
+
+The intended summary will flag unusual processes, connections, scheduled tasks, modified files, and possible persistence artifacts, along with recommended next steps.
 
 AI output will be treated as investigative guidance rather than confirmed malicious activity. Sensitive information should be excluded or redacted before using an external analysis service.
 
@@ -121,7 +150,7 @@ AI output will be treated as investigative guidance rather than confirmed malici
 ## Original Project Milestones
 
 | Milestone | Target date |
-| --- | --- |
+|---|---|
 | Project planning | September 6, 2026 |
 | Artifact research | September 13, 2026 |
 | Basic PowerShell collector | September 27, 2026 |
@@ -137,11 +166,10 @@ These are the original plan dates. Development is behind the original schedule, 
 
 ## Next Steps
 
-1. Build Module 5: Windows Prefetch collection.
-2. Build Module 6: Registry Run key collection.
-3. Review output schemas and integrate the collectors into one triage workflow.
-4. Implement AI-assisted summary generation.
-5. Validate output, security, and error handling; document test results.
-6. Prepare the final project demonstration and presentation.
+1. Build Module 6: Registry Run key collection.
+2. Review output schemas and integrate the collectors into one triage workflow.
+3. Implement AI-assisted summary generation.
+4. Validate output, security, and error handling; document test results.
+5. Prepare the final project demonstration and presentation.
 
-**Current status:** Four of six artifact collectors have passed initial execution tests.
+**Current status:** Five of six artifact collectors have passed initial execution tests, producing 971 records across the initial collections.
