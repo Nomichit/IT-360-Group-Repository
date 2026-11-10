@@ -3,53 +3,59 @@
 
 ## Overview
 
-This project develops a PowerShell-based live triage tool for Windows systems. Each collection module gathers a category of security artifacts and exports results to CSV files for further review. A planned AI-assisted analysis component will summarize potentially suspicious findings and suggest investigative next steps.
+This project develops a PowerShell-based live triage tool for Windows systems. The tool collects forensic artifacts, exports structured CSV files, and generates a basic security analysis report.
 
-The tool is intended to support initial investigations, not to make definitive determinations of compromise or perform remediation automatically.
+It is designed to assist investigators with initial system examination by gathering information about running processes, network connections, scheduled tasks, recently modified files, Windows Prefetch files, and Registry startup entries.
+
+The tool is intended for authorized digital forensic investigations. It does not automatically determine whether a system is compromised or perform remediation.
 
 **Course:** IT 360  
 **Deadline:** December 4, 2026  
 **Platform:** Windows 10/11  
 **Language:** PowerShell  
-**Status:** In development  
-**Last progress update:** November 5, 2026
+**Status:** Core MVP functional  
+**Last updated:** November 10, 2026
 
 ## Project Objectives
 
-1. Collect running processes.
+1. Collect running processes and associated process information.
 2. Collect TCP network connections.
-3. Collect scheduled tasks.
-4. Identify recently modified files.
-5. Collect Windows Prefetch information.
-6. Collect Registry Run keys.
+3. Collect Windows scheduled tasks.
+4. Identify recently modified files in selected directories.
+5. Collect Windows Prefetch file metadata.
+6. Collect Registry Run and RunOnce startup entries.
 7. Export collected artifacts to structured CSV files.
-8. Generate an AI-assisted security summary and recommendations.
+8. Execute all collectors through a master PowerShell script.
+9. Generate a basic security summary and identify potentially suspicious startup entries.
 
 ## Current Progress
 
-| Component | Status | Initial test results |
+| Component | Status | Latest Test Results |
 |---|---|---|
-| Windows 11 VirtualBox test VM | Set up | Clean snapshot created |
-| Process collector | Initial test passed | 163 processes |
-| Network collector | Initial test passed | 118 TCP entries |
-| Scheduled-task collector | Initial test passed | 250 tasks |
-| Recently modified files collector | Initial test passed | 37 files, 0 scan errors |
-| Windows Prefetch collector | Initial test passed | 403 Prefetch files |
-| Registry Run key collector | Not started | — |
-| AI analysis | Not started | — |
-| End-to-end and security testing | Pending | — |
+| Windows 11 VirtualBox test VM | Complete | Clean snapshot saved |
+| Process collector | Initial test passed | 158 processes |
+| Network collector | Initial test passed | 104 TCP entries |
+| Scheduled-task collector | Initial test passed | 249 tasks |
+| Recently modified files collector | Initial test passed | 37 files |
+| Windows Prefetch collector | Initial test passed | 424 Prefetch files |
+| Registry Run-key collector | Initial test passed | 4 entries |
+| Master collection script | Initial test passed | All 6 modules executed |
+| Basic security analysis | Initial test passed | Summary report generated |
+| Final testing | In progress | Additional validation pending |
+| Written report | Pending | Required for submission |
+| Video presentation | Pending | Required for submission |
 
-Five of the six artifact collection modules have completed initial execution tests.
+All six collection modules successfully executed during initial integration testing.
 
-The Prefetch collector successfully exported 403 records to CSV. It collects filenames, file sizes, creation timestamps, modification timestamps, and full file paths. It does not parse internal Prefetch execution history.
+The latest collection produced **976 records** across six CSV files.
 
-Detailed validation of collected CSV contents and additional error-handling tests are still required before the tool can be considered fully tested.
+These results demonstrate successful initial execution and report generation. Detailed forensic accuracy and error handling have not been fully validated.
 
 ## Repository Structure
 
     IT-360-Group-Repository/
-    ├── .gitignore
     ├── README.md
+    ├── .gitignore
     └── LiveTriage/
         ├── README.md
         ├── Scripts/
@@ -57,119 +63,237 @@ Detailed validation of collected CSV contents and additional error-handling test
         │   ├── Collect-Network.ps1
         │   ├── Collect-ScheduledTasks.ps1
         │   ├── Collect-RecentFiles.ps1
-        │   └── Get-Prefetch.ps1
+        │   ├── Get-Prefetch.ps1
+        │   ├── Collect-RegistryRunKeys.ps1
+        │   ├── Start-LiveTriage.ps1
+        │   └── Analyze-Triage.ps1
         ├── Documentation/
         │   ├── PROJECT_STATUS.md
         │   ├── SETUP_AND_USAGE.md
         │   └── TEST_PLAN.md
         ├── Tests/
-        └── Output/              (locally generated, excluded from Git)
+        └── Output/
+
+The `Scripts` directory contains the PowerShell collection and analysis scripts.
+
+The `Documentation` directory contains supporting project documentation.
+
+The `Output` directory stores locally generated forensic evidence and should remain excluded from Git version control.
 
 ## Requirements
 
 - Windows 10 or Windows 11
 - Windows PowerShell 5.1 or later
-- Administrator privileges recommended for access to some artifacts
+- Administrator privileges recommended
 - Authorization to examine the target system
-- Sufficient local storage for exported CSV files
+- Sufficient storage for generated CSV files
 
-Development and initial testing take place in a Windows 11 virtual machine running in Oracle VirtualBox.
+No external PowerShell modules or Python packages are required.
 
-## Running the Current Collectors
+Development and testing have been performed in a Windows 11 virtual machine running in Oracle VirtualBox.
 
-Open Windows PowerShell as Administrator and navigate to the repository's `LiveTriage/Scripts` directory.
+## Running the Tool
 
-Run the modules separately:
+### Step 1: Open PowerShell
 
-### Processes
+1. Start the Windows VM or authorized target system.
+2. Open Windows PowerShell as Administrator.
+3. Navigate to the repository's `LiveTriage/Scripts` directory.
+
+### Step 2: Execute All Collection Modules
+
+Run the master script:
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-LiveTriage.ps1
+
+The master script executes the six collectors sequentially:
+
+1. Running processes
+2. TCP network connections
+3. Scheduled tasks
+4. Recently modified files
+5. Windows Prefetch
+6. Registry Run keys
+
+Each collector exports its results to a CSV file in `LiveTriage/Output/`.
+
+### Step 3: Generate the Security Summary
+
+After artifact collection completes, run:
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Analyze-Triage.ps1
+
+The analysis script reads the six CSV files and generates a summary containing:
+
+- Collection record counts
+- Missing input-file notifications
+- Basic Registry Run-key security findings
+
+The security analysis currently checks Registry startup entries for references to common temporary directories.
+
+This is a rule-based detection method, not artificial intelligence.
+
+A flagged entry does not automatically indicate malware. Likewise, a report with no findings does not confirm that a system is secure.
+
+## Running Individual Collectors
+
+Each module can also be executed independently.
+
+### Module 1 - Running Processes
 
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Processes.ps1
 
-### TCP Network Connections
+### Module 2 - TCP Network Connections
 
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-Network.ps1
 
-### Scheduled Tasks
+### Module 3 - Scheduled Tasks
 
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-ScheduledTasks.ps1
 
-### Recently Modified Files
+### Module 4 - Recently Modified Files
 
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-RecentFiles.ps1
 
-The recent-files collector currently scans the current user's Desktop, Documents, Downloads, and temporary folder for files modified within the last seven days. It does not perform a full-disk scan.
-
-### Windows Prefetch
+### Module 5 - Windows Prefetch
 
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Get-Prefetch.ps1
 
-The Prefetch collector retrieves metadata from `.pf` files located in `C:\Windows\Prefetch`.
+### Module 6 - Registry Run Keys
 
-It exports:
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Collect-RegistryRunKeys.ps1
+
+## Output Files
+
+The following files are generated in `LiveTriage/Output/`:
+
+| File | Description |
+|---|---|
+| `processes.csv` | Running process information |
+| `network_connections.csv` | TCP connection information |
+| `scheduled_tasks.csv` | Windows scheduled tasks |
+| `recent_files.csv` | Recently modified files |
+| `prefetch.csv` | Windows Prefetch file metadata |
+| `registry_run_keys.csv` | Registry startup entries |
+| `triage_summary.txt` | Collection summary and basic security findings |
+
+The output files are generated locally and should not be committed to GitHub.
+
+Re-running the collectors may overwrite existing CSV files. Preserve any evidence required for testing before running another collection.
+
+## Collection Details and Limitations
+
+### Running Processes
+
+Collects information about currently running processes, including process identifiers and available executable information.
+
+Some protected Windows processes may not expose all fields.
+
+### Network Connections
+
+Collects TCP network connection information.
+
+Connection counts and states may change frequently as applications communicate over the network.
+
+### Scheduled Tasks
+
+Collects information about registered Windows scheduled tasks.
+
+Access to some task properties may depend on permissions.
+
+### Recently Modified Files
+
+Searches the current user's Desktop, Documents, Downloads, and temporary directory for files modified within the previous seven days.
+
+This is a bounded collection rather than a full-disk forensic scan.
+
+### Windows Prefetch
+
+Collects `.pf` file metadata from:
+
+    C:\Windows\Prefetch
+
+Recorded fields include:
 
 - Filename
-- File size in bytes
+- File size
 - Creation timestamp
 - Last modification timestamp
 - Full file path
 
-The collector does not currently extract internal Prefetch execution counts or execution timestamps.
+The script does not parse internal Prefetch execution counts or execution timestamps.
 
-## Output Files
+### Registry Run Keys
 
-The scripts produce the following files in `LiveTriage/Output/`:
+Collects startup entries from:
 
-- `processes.csv`
-- `network_connections.csv`
-- `scheduled_tasks.csv`
-- `recent_files.csv`
-- `prefetch.csv`
+- `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
+- `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`
+- `HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce`
+- `HKLM\Software\Microsoft\Windows\CurrentVersion\RunOnce`
 
-These files contain collected system information and must not be committed to GitHub.
+Collected fields include registry path, value name, and value data.
 
-Re-running a collector can overwrite its corresponding CSV, so preserve any results needed for testing before running it again.
+This collection does not cover every Windows persistence mechanism.
 
-## Planned AI Analysis
+## Testing
 
-After the remaining collectors are complete, the project will develop a process for submitting appropriate, minimized structured results for AI-assisted review.
+Initial testing was performed in an authorized Windows 11 VirtualBox VM.
 
-The intended summary will flag unusual processes, connections, scheduled tasks, modified files, and possible persistence artifacts, along with recommended next steps.
+### Latest Test Results
 
-AI output will be treated as investigative guidance rather than confirmed malicious activity. Sensitive information should be excluded or redacted before using an external analysis service.
+| Module | Records |
+|---|---:|
+| Running Processes | 158 |
+| TCP Network Connections | 104 |
+| Scheduled Tasks | 249 |
+| Recently Modified Files | 37 |
+| Windows Prefetch | 424 |
+| Registry Run Keys | 4 |
+| **Total** | **976** |
 
-## Security and Testing
+The master script successfully generated all six CSV files.
+
+The analysis script also generated `triage_summary.txt` and reported no Registry Run-key entries referencing the common temporary directories checked by its detection rule.
+
+This does not establish that the system is free of malicious activity.
+
+Additional tests should verify CSV values, error handling, and behavior when artifacts are unavailable.
+
+## Security Considerations
 
 - Use the tool only on authorized systems.
-- Do not upload generated forensic data, credentials, or API keys to GitHub.
-- Keep output files in an excluded local folder.
-- Verify that each CSV contains expected columns and records.
-- Test error handling and permission restrictions.
-- Review suspicious findings manually before drawing conclusions.
-- Do not automatically delete or modify system files.
+- Do not upload collected forensic evidence to public repositories.
+- Keep credentials, API keys, and sensitive information out of Git.
+- Avoid modifying files or registry entries during collection.
+- Review potential security findings manually.
+- Use Administrator privileges only when necessary.
+- Preserve evidence separately before re-running collectors if previous output is needed.
 
-## Original Project Milestones
+## Project Deliverables
 
-| Milestone | Target date |
-|---|---|
-| Project planning | September 6, 2026 |
-| Artifact research | September 13, 2026 |
-| Basic PowerShell collector | September 27, 2026 |
-| Expanded artifact collection | October 11, 2026 |
-| Structured CSV output | October 18, 2026 |
-| AI integration | November 1, 2026 |
-| Integration testing | November 15, 2026 |
-| Security and error testing | November 22, 2026 |
-| Documentation | November 29, 2026 |
-| Final demonstration | December 4, 2026 |
+The IT 360 final project requires:
 
-These are the original plan dates. Development is behind the original schedule, and the remaining work will be prioritized ahead of the final deadline.
+1. A functional digital forensics programming project in a public GitHub repository.
+2. A written report documenting the purpose, technical implementation, results, and lessons learned.
+3. A 10-15 minute video presentation demonstrating the tool.
+4. A video link in the root repository README.
+5. Instructor collaborator access before submission.
 
-## Next Steps
+The final submission deadline is **December 4, 2026**.
 
-1. Build Module 6: Registry Run key collection.
-2. Review output schemas and integrate the collectors into one triage workflow.
-3. Implement AI-assisted summary generation.
-4. Validate output, security, and error handling; document test results.
-5. Prepare the final project demonstration and presentation.
+## Remaining Tasks
 
-**Current status:** Five of six artifact collectors have passed initial execution tests, producing 971 records across the initial collections.
+1. Perform final functional and error-handling tests.
+2. Review scripts for code quality and accuracy.
+3. Update supporting documentation to reflect the completed MVP.
+4. Write the final project report.
+5. Record the video demonstration.
+6. Add the report and video link to the repository.
+7. Verify the repository is ready for submission.
+
+## Current Status
+
+As of November 10, 2026, all six forensic collection modules, the master script, and the basic security analysis script have passed initial functional testing.
+
+**The core MVP is functional.** Remaining work focuses on validation, documentation, and final submission requirements.

@@ -1,46 +1,170 @@
-# IT 360 Group Repository
 
-This repository contains our IT 360 group project: a Windows Live Triage Tool developed with PowerShell.
+# IT 360 - Windows Live Triage Tool
 
 ## Project Overview
 
-The tool collects security artifacts from an authorized Windows system and exports the results to structured CSV files. A planned AI component will assist with reviewing the collected artifacts and identifying activity that may warrant further investigation.
+This repository contains our IT 360 final project, a Windows Live Triage Tool developed using PowerShell.
 
-See the [Live Triage project README](LiveTriage/README.md) for setup instructions, module details, and progress.
+The tool assists with digital forensic investigations by collecting Windows system artifacts and exporting them into structured CSV files for examination.
 
-## Current Progress
+It also includes basic rule-based analysis to identify potentially suspicious Registry startup entries and generate a summary report.
 
-As of November 3, 2026, **four of six artifact collection modules have passed initial execution tests** in a Windows 11 VirtualBox VM.
+The project is designed for authorized Windows systems and does not automatically remove malware or modify collected evidence.
 
-|Module|Initial test|Results|
-|-|-|-|
-|Running processes|Passed|163 processes|
-|TCP network connections|Passed|118 entries|
-|Scheduled tasks|Passed|250 tasks|
-|Recently modified files|Passed|37 files; 0 scan errors|
-|Windows Prefetch|Not started|—|
-|Registry Run keys|Not started|—|
+**Course:** IT 360  
+**Platform:** Windows 10/11  
+**Language:** PowerShell  
+**Deadline:** December 4, 2026  
+**Status:** Core MVP functional
 
-The AI component, integration testing, and final documentation are still pending. These initial tests confirm that the scripts ran and exported data; they do not yet establish complete data accuracy.
+## Features
 
-## Repository Organization
+The tool contains six forensic collection modules:
 
-* [LiveTriage](LiveTriage/) — Project files and detailed README
-* [Scripts](LiveTriage/Scripts/) — PowerShell artifact collectors
-* [Documentation](LiveTriage/Documentation/) — Status, setup instructions, and test plan
-* [Tests](LiveTriage/Tests/) — Testing resources
+1. **Running Processes:** Collects process information, including process IDs and executable details.
+2. **Network Connections:** Collects TCP connections and associated connection information.
+3. **Scheduled Tasks:** Collects Windows scheduled-task information.
+4. **Recently Modified Files:** Identifies files modified within a defined time window in selected directories.
+5. **Windows Prefetch:** Collects Prefetch file metadata, including filenames, sizes, and timestamps.
+6. **Registry Run Keys:** Collects Registry startup entries from common Run and RunOnce locations.
 
-Generated CSV evidence is stored locally in `LiveTriage/Output/`, which must remain excluded from Git commits.
+Additional functionality:
 
-## Project Information
+- Master PowerShell script executes all six collectors.
+- Each module exports results to CSV.
+- Basic security analysis checks startup entries for references to temporary directories.
+- A text report summarizes collected artifacts and potential security findings.
 
-* **Course:** IT 360
-* **Platform:** Windows 10/11
-* **Language:** PowerShell
-* **Final deadline:** December 4, 2026
-* **Status:** In development
+## Current Test Results
 
-## Security Note
+The following results were recorded during testing in an authorized Windows 11 VirtualBox VM on November 10, 2026.
 
-Only run these tools on systems you are authorized to examine. Do not commit forensic artifacts, credentials, or API keys. Any AI-generated findings will require analyst review.
+| Module | Records Collected | Status |
+|---|---:|---|
+| Running Processes | 158 | Passed |
+| Network Connections | 104 | Passed |
+| Scheduled Tasks | 249 | Passed |
+| Recently Modified Files | 37 | Passed |
+| Windows Prefetch | 424 | Passed |
+| Registry Run Keys | 4 | Passed |
+| **Total** | **976** | **6/6 initial tests passed** |
 
+The tool also successfully generated `triage_summary.txt`.
+
+Record counts may vary between executions. These results demonstrate successful initial collection and report generation; they do not establish complete forensic accuracy.
+
+## Repository Structure
+
+    IT-360-Group-Repository/
+    ├── README.md
+    ├── .gitignore
+    └── LiveTriage/
+        ├── README.md
+        ├── Scripts/
+        │   ├── Collect-Processes.ps1
+        │   ├── Collect-Network.ps1
+        │   ├── Collect-ScheduledTasks.ps1
+        │   ├── Collect-RecentFiles.ps1
+        │   ├── Get-Prefetch.ps1
+        │   ├── Collect-RegistryRunKeys.ps1
+        │   ├── Start-LiveTriage.ps1
+        │   └── Analyze-Triage.ps1
+        ├── Documentation/
+        │   ├── PROJECT_STATUS.md
+        │   ├── SETUP_AND_USAGE.md
+        │   └── TEST_PLAN.md
+        ├── Tests/
+        └── Output/
+
+The `Output` directory contains locally generated forensic artifacts and is excluded from Git version control.
+
+## Requirements
+
+- Windows 10 or Windows 11
+- Windows PowerShell 5.1 or later
+- Administrator privileges recommended
+- Authorization to examine the system
+- No external PowerShell modules required
+
+## Setup Instructions
+
+1. Download or clone this GitHub repository.
+2. Open Windows PowerShell as Administrator.
+3. Navigate to the `LiveTriage/Scripts` directory.
+4. Execute the master collection script.
+
+From the Scripts directory, run:
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-LiveTriage.ps1
+
+The script executes all six collection modules and generates CSV output files.
+
+## Running Basic Analysis
+
+After collecting system artifacts, run:
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Analyze-Triage.ps1
+
+The analysis script reads the collected CSV files, summarizes record counts, and checks Registry Run-key entries for references to common temporary directories.
+
+Results are saved to:
+
+    LiveTriage/Output/triage_summary.txt
+
+The analysis is rule-based and does not use artificial intelligence.
+
+A flagged entry requires manual investigation. An absence of findings does not guarantee that a system is secure.
+
+## Generated Output
+
+The following files are created in `LiveTriage/Output/`:
+
+- `processes.csv`
+- `network_connections.csv`
+- `scheduled_tasks.csv`
+- `recent_files.csv`
+- `prefetch.csv`
+- `registry_run_keys.csv`
+- `triage_summary.txt`
+
+Generated forensic evidence should remain local and should not be committed to a public repository.
+
+## Documentation
+
+Additional project documentation is available in `LiveTriage/Documentation/`.
+
+- `PROJECT_STATUS.md` - Development progress and remaining tasks
+- `SETUP_AND_USAGE.md` - Environment setup and detailed execution instructions
+- `TEST_PLAN.md` - Test procedures and results
+
+The final written report will be added to the repository before submission.
+
+## Video Presentation
+
+**Final project demonstration:** Link will be added before submission.
+
+The presentation will demonstrate the tool's functionality, forensic collection process, generated outputs, and basic analysis capabilities.
+
+## Limitations
+
+- Some artifacts require Administrator privileges.
+- Prefetch collection retrieves file metadata rather than internal execution history.
+- Recently modified file collection is limited to selected directories.
+- Basic analysis currently checks only one category of potentially suspicious Registry startup activity.
+- The tool is intended for initial forensic triage rather than comprehensive malware detection.
+
+## Security and Authorization
+
+This project is intended for educational digital forensics and authorized investigations.
+
+Only run the tool on systems you own or have permission to examine.
+
+Do not publicly upload collected forensic evidence, credentials, personal information, or sensitive system data.
+
+## Project Status
+
+As of November 10, 2026, all six collection modules, the master execution script, and the basic analysis script have passed initial functional testing.
+
+Remaining tasks include final testing, documentation, the written report, and the video presentation.
+
+**Final submission deadline: December 4, 2026.**
