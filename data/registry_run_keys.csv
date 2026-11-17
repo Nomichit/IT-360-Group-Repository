@@ -1,0 +1,8 @@
+"RegistryPath","ValueName","ValueData"
+"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run","SecurityHealth","%windir%\system32\SecurityHealthSystray.exe"
+"HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run","VBoxTray","%SystemRoot%\system32\VBoxTray.exe"
+"HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run","OneDrive","""C:\Users\demo-user\AppData\Local\Microsoft\OneDrive\OneDrive.exe"" /background"
+"HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run","MicrosoftEdgeAutoLaunch","""C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"" --no-startup-window --win-session-start"
+"HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run","com.squirrel.Teams.Teams","C:\Users\demo-user\AppData\Local\Microsoft\Teams\Update.exe --processStart ""Teams.exe"" --process-start-args ""--system-initiated"""
+"HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run","WindowsUpdateHelper","C:\Users\demo-user\AppData\Local\Temp\updater.exe --silent"
+"HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce","DriverSync","powershell.exe -WindowStyle Hidden -File C:\Users\demo-user\AppData\Local\Temp\run.ps1"
