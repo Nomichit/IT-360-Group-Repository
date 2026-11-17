@@ -71,7 +71,6 @@ Record counts may vary between executions. These results demonstrate successful 
         │   ├── Get-Prefetch.ps1
         │   ├── Collect-RegistryRunKeys.ps1
         │   ├── Start-LiveTriage.ps1
-        │   └── Analyze-Triage.ps1
         │   ├── Analyze-Triage.ps1
         │   └── Analyze-TriageAI.ps1
         ├── Documentation/
