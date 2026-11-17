@@ -9,6 +9,8 @@ The tool assists with digital forensic investigations by collecting Windows syst
 
 It also includes basic rule-based analysis to identify potentially suspicious Registry startup entries and generate a summary report.
 
+An optional AI-assisted analysis uses a locally running language model to flag entries across all six artifact types for manual review.
+
 The project is designed for authorized Windows systems and does not automatically remove malware or modify collected evidence.
 
 **Course:** IT 360  
@@ -34,6 +36,7 @@ Additional functionality:
 - Each module exports results to CSV.
 - Basic security analysis checks startup entries for references to temporary directories.
 - A text report summarizes collected artifacts and potential security findings.
+- Optional AI-assisted analysis (local Ollama model) reviews all six artifacts and writes a separate report.
 
 ## Current Test Results
 
@@ -69,6 +72,8 @@ Record counts may vary between executions. These results demonstrate successful 
         │   ├── Collect-RegistryRunKeys.ps1
         │   ├── Start-LiveTriage.ps1
         │   └── Analyze-Triage.ps1
+        │   ├── Analyze-Triage.ps1
+        │   └── Analyze-TriageAI.ps1
         ├── Documentation/
         │   ├── PROJECT_STATUS.md
         │   ├── SETUP_AND_USAGE.md
@@ -112,7 +117,7 @@ Results are saved to:
 
     LiveTriage/Output/triage_summary.txt
 
-The analysis is rule-based and does not use artificial intelligence.
+The basic analysis is rule-based. An optional AI-assisted analysis is described below.
 
 A flagged entry requires manual investigation. An absence of findings does not guarantee that a system is secure.
 
@@ -145,6 +150,7 @@ The following files are created in `LiveTriage/Output/`:
 - `prefetch.csv`
 - `registry_run_keys.csv`
 - `triage_summary.txt`
+- `ai_triage_report.txt (only when AI-assisted analysis is run)`
 
 Generated forensic evidence should remain local and should not be committed to a public repository.
 
@@ -185,6 +191,8 @@ Do not publicly upload collected forensic evidence, credentials, personal inform
 ## Project Status
 
 As of November 10, 2026, all six collection modules, the master execution script, and the basic analysis script have passed initial functional testing.
+
+An AI-assisted analysis script was added on November 16, 2026 and has not yet been included in the recorded test results.
 
 Remaining tasks include final testing, documentation, the written report, and the video presentation.
 
