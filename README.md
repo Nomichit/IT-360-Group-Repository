@@ -85,6 +85,7 @@ The `Output` directory contains locally generated forensic artifacts and is excl
 - Administrator privileges recommended
 - Authorization to examine the system
 - No external PowerShell modules required
+- Ollama with the llama3.2 model (only for AI-assisted analysis)
 
 ## Setup Instructions
 
@@ -114,6 +115,24 @@ Results are saved to:
 The analysis is rule-based and does not use artificial intelligence.
 
 A flagged entry requires manual investigation. An absence of findings does not guarantee that a system is secure.
+
+## Running AI-Assisted Analysis
+
+After collecting system artifacts, run:
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Analyze-TriageAI.ps1
+
+The script reduces each CSV to its key fields and asks a locally running
+language model (Ollama, default model `llama3.2`) to flag entries that
+deserve manual review, with a reason and a severity for each. The model runs
+on the examined machine, so no collected evidence leaves the system.
+
+Results are saved to:
+
+    LiveTriage/Output/ai_triage_report.txt
+
+AI findings can be wrong. The model may flag harmless entries or miss
+malicious ones, so every finding requires manual verification.
 
 ## Generated Output
 
@@ -152,6 +171,8 @@ The presentation will demonstrate the tool's functionality, forensic collection 
 - Recently modified file collection is limited to selected directories.
 - Basic analysis currently checks only one category of potentially suspicious Registry startup activity.
 - The tool is intended for initial forensic triage rather than comprehensive malware detection.
+- AI-assisted analysis reviews a filtered subset of each artifact (up to 120 entries) and skips most Microsoft scheduled tasks.
+- AI output is not deterministic and must be verified by an examiner.
 
 ## Security and Authorization
 
