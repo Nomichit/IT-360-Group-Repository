@@ -1,4 +1,3 @@
-
 # IT 360 - Windows Live Triage Tool
 
 ## Project Overview
@@ -13,22 +12,22 @@ An optional AI-assisted analysis uses a locally running language model to flag e
 
 The project is designed for authorized Windows systems and does not automatically remove malware or modify collected evidence.
 
-**Course:** IT 360  
-**Platform:** Windows 10/11  
-**Language:** PowerShell  
-**Deadline:** December 4, 2026  
-**Status:** Core MVP functional
+- **Course:** IT 360
+- **Platform:** Windows 10/11
+- **Language:** PowerShell
+- **Deadline:** December 4, 2026
+- **Status:** Core MVP functional
 
 ## Features
 
 The tool contains six forensic collection modules:
 
-1. **Running Processes:** Collects process information, including process IDs and executable details.
-2. **Network Connections:** Collects TCP connections and associated connection information.
-3. **Scheduled Tasks:** Collects Windows scheduled-task information.
-4. **Recently Modified Files:** Identifies files modified within a defined time window in selected directories.
-5. **Windows Prefetch:** Collects Prefetch file metadata, including filenames, sizes, and timestamps.
-6. **Registry Run Keys:** Collects Registry startup entries from common Run and RunOnce locations.
+- **Running Processes:** Collects process information, including process IDs and executable details.
+- **Network Connections:** Collects TCP connections and associated connection information.
+- **Scheduled Tasks:** Collects Windows scheduled-task information.
+- **Recently Modified Files:** Identifies files modified within a defined time window in selected directories.
+- **Windows Prefetch:** Collects Prefetch file metadata, including filenames, sizes, and timestamps.
+- **Registry Run Keys:** Collects Registry startup entries from common Run and RunOnce locations.
 
 Additional functionality:
 
@@ -43,7 +42,7 @@ Additional functionality:
 The following results were recorded during testing in an authorized Windows 11 VirtualBox VM on November 10, 2026.
 
 | Module | Records Collected | Status |
-|---|---:|---|
+|---|---|---|
 | Running Processes | 158 | Passed |
 | Network Connections | 104 | Passed |
 | Scheduled Tasks | 249 | Passed |
@@ -56,31 +55,44 @@ The tool also successfully generated `triage_summary.txt`.
 
 Record counts may vary between executions. These results demonstrate successful initial collection and report generation; they do not establish complete forensic accuracy.
 
+The AI-assisted analysis was tested on November 17, 2026 against the synthetic sample evidence in `data/` using the `llama3.1:8b` model. It flagged the planted indicators (executables running from Temp, a connection on port 4444, a scheduled task with an encoded PowerShell command, and two startup entries pointing into Temp). It also rated some legitimate software as Medium and gave a few incorrect reasons, and its wording and severity ratings varied between runs.
+
 ## Repository Structure
 
-    IT-360-Group-Repository/
+```
+IT-360-Group-Repository/
+├── README.md
+├── .gitignore
+├── data/
+│   ├── README.md
+│   └── (six sample CSV files)
+├── docs/
+│   └── presentation_slides.pdf
+└── LiveTriage/
     ├── README.md
-    ├── .gitignore
-    └── LiveTriage/
-        ├── README.md
-        ├── Scripts/
-        │   ├── Collect-Processes.ps1
-        │   ├── Collect-Network.ps1
-        │   ├── Collect-ScheduledTasks.ps1
-        │   ├── Collect-RecentFiles.ps1
-        │   ├── Get-Prefetch.ps1
-        │   ├── Collect-RegistryRunKeys.ps1
-        │   ├── Start-LiveTriage.ps1
-        │   ├── Analyze-Triage.ps1
-        │   └── Analyze-TriageAI.ps1
-        ├── Documentation/
-        │   ├── PROJECT_STATUS.md
-        │   ├── SETUP_AND_USAGE.md
-        │   └── TEST_PLAN.md
-        ├── Tests/
-        └── Output/
+    ├── Scripts/
+    │   ├── Collect-Processes.ps1
+    │   ├── Collect-Network.ps1
+    │   ├── Collect-ScheduledTasks.ps1
+    │   ├── Collect-RecentFiles.ps1
+    │   ├── Get-Prefetch.ps1
+    │   ├── Collect-RegistryRunKeys.ps1
+    │   ├── Start-LiveTriage.ps1
+    │   ├── Analyze-Triage.ps1
+    │   └── Analyze-TriageAI.ps1
+    ├── Documentation/
+    │   ├── PROJECT_STATUS.md
+    │   ├── SETUP_AND_USAGE.md
+    │   └── TEST_PLAN.md
+    ├── Tests/
+    └── Output/
+```
 
 The `Output` directory contains locally generated forensic artifacts and is excluded from Git version control.
+
+## Sample Evidence
+
+The `data/` folder contains **synthetic** sample evidence: six CSV files written by hand for demonstration and testing. They were not collected from a real computer, and all host names, user names, file names and IP addresses in them are fictional. See `data/README.md` for the scenario and the planted indicators.
 
 ## Requirements
 
@@ -89,7 +101,7 @@ The `Output` directory contains locally generated forensic artifacts and is excl
 - Administrator privileges recommended
 - Authorization to examine the system
 - No external PowerShell modules required
-- Ollama with the llama3.2 model (only for AI-assisted analysis)
+- Ollama with the `llama3.1:8b` model (only for AI-assisted analysis)
 
 ## Setup Instructions
 
@@ -98,9 +110,11 @@ The `Output` directory contains locally generated forensic artifacts and is excl
 3. Navigate to the `LiveTriage/Scripts` directory.
 4. Execute the master collection script.
 
-From the Scripts directory, run:
+From the `Scripts` directory, run:
 
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-LiveTriage.ps1
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-LiveTriage.ps1
+```
 
 The script executes all six collection modules and generates CSV output files.
 
@@ -108,13 +122,17 @@ The script executes all six collection modules and generates CSV output files.
 
 After collecting system artifacts, run:
 
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Analyze-Triage.ps1
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Analyze-Triage.ps1
+```
 
 The analysis script reads the collected CSV files, summarizes record counts, and checks Registry Run-key entries for references to common temporary directories.
 
 Results are saved to:
 
-    LiveTriage/Output/triage_summary.txt
+```
+LiveTriage/Output/triage_summary.txt
+```
 
 The basic analysis is rule-based. An optional AI-assisted analysis is described below.
 
@@ -122,21 +140,29 @@ A flagged entry requires manual investigation. An absence of findings does not g
 
 ## Running AI-Assisted Analysis
 
+Install [Ollama](https://ollama.com/download) and download the model once:
+
+```powershell
+ollama pull llama3.1:8b
+```
+
 After collecting system artifacts, run:
 
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Analyze-TriageAI.ps1
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Analyze-TriageAI.ps1
+```
 
-The script reduces each CSV to its key fields and asks a locally running
-language model (Ollama, default model `llama3.2`) to flag entries that
-deserve manual review, with a reason and a severity for each. The model runs
-on the examined machine, so no collected evidence leaves the system.
+To analyze the sample evidence instead of a live collection:
 
-Results are saved to:
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Analyze-TriageAI.ps1 -OutputDir ..\..\data
+```
 
-    LiveTriage/Output/ai_triage_report.txt
+The script reduces each CSV to its key fields and asks a locally running language model (Ollama, default model `llama3.1:8b`) to flag entries that deserve manual review, with a reason and a severity for each. The model runs on the examined machine, so no collected evidence leaves the system.
 
-AI findings can be wrong. The model may flag harmless entries or miss
-malicious ones, so every finding requires manual verification.
+Results are saved as `ai_triage_report.txt` in the folder that was analyzed (`LiveTriage/Output/` by default).
+
+AI findings can be wrong. The model may flag harmless entries or miss malicious ones, so every finding requires manual verification.
 
 ## Generated Output
 
@@ -149,7 +175,7 @@ The following files are created in `LiveTriage/Output/`:
 - `prefetch.csv`
 - `registry_run_keys.csv`
 - `triage_summary.txt`
-- `ai_triage_report.txt (only when AI-assisted analysis is run)`
+- `ai_triage_report.txt` (only when AI-assisted analysis is run)
 
 Generated forensic evidence should remain local and should not be committed to a public repository.
 
@@ -162,6 +188,10 @@ Additional project documentation is available in `LiveTriage/Documentation/`.
 - `TEST_PLAN.md` - Test procedures and results
 
 The final written report will be added to the repository before submission.
+
+## Presentation
+
+The project is presented in person, in class, with a live demonstration of the tool. A PDF copy of the slides is available at `docs/presentation_slides.pdf`.
 
 ## Limitations
 
@@ -185,8 +215,8 @@ Do not publicly upload collected forensic evidence, credentials, personal inform
 
 As of November 10, 2026, all six collection modules, the master execution script, and the basic analysis script have passed initial functional testing.
 
-An AI-assisted analysis script was added on November 16, 2026 and has not yet been included in the recorded test results.
+An AI-assisted analysis script was added on November 16, 2026 and tested against the synthetic sample evidence on November 17, 2026.
 
-Remaining tasks include final testing, documentation, and the written report.
+Remaining tasks include final testing, documentation, the written report, and the presentation slides.
 
-**Final submission deadline: December 4, 2026.**
+Final submission deadline: December 4, 2026.
