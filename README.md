@@ -163,12 +163,6 @@ Additional project documentation is available in `LiveTriage/Documentation/`.
 
 The final written report will be added to the repository before submission.
 
-## Video Presentation
-
-**Final project demonstration:** Link will be added before submission.
-
-The presentation will demonstrate the tool's functionality, forensic collection process, generated outputs, and basic analysis capabilities.
-
 ## Limitations
 
 - Some artifacts require Administrator privileges.
@@ -193,6 +187,6 @@ As of November 10, 2026, all six collection modules, the master execution script
 
 An AI-assisted analysis script was added on November 16, 2026 and has not yet been included in the recorded test results.
 
-Remaining tasks include final testing, documentation, the written report, and the video presentation.
+Remaining tasks include final testing, documentation, and the written report.
 
 **Final submission deadline: December 4, 2026.**
